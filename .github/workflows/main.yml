@@ -1,0 +1,45 @@
+name: Build Windows EXE & Installer
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install, Test, and Build Windows EXE & Installer
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          if (Test-Path "tamil_lyrics_ppt_maker\main.py") { Set-Location "tamil_lyrics_ppt_maker" }
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pytest -v
+          pyinstaller --clean --noconfirm TamilLyricsPPTMaker.spec
+          choco install innosetup -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+      - name: Upload Portable EXE Folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: TamilLyricsPPTMaker-Portable-Windows
+          path: "**/dist/TamilLyricsPPTMaker/"
+
+      - name: Upload Windows Setup Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: TamilLyricsPPTMaker-Setup-Installer
+          path: "**/dist_installer/TamilLyricsPPTMaker_Setup.exe"
