@@ -23,6 +23,7 @@ class HomeView(QWidget):
     new_song_requested = Signal()
     open_project_requested = Signal()
     import_txt_requested = Signal()
+    import_pptx_requested = Signal()
     open_recent_requested = Signal(str)
     open_remote_requested = Signal()
 
@@ -55,6 +56,10 @@ class HomeView(QWidget):
         btn_open.setMinimumHeight(48)
         btn_open.clicked.connect(self.open_project_requested.emit)
 
+        btn_pptx = QPushButton("Import PPTX (.pptx)")
+        btn_pptx.setMinimumHeight(48)
+        btn_pptx.clicked.connect(self.import_pptx_requested.emit)
+
         btn_txt = QPushButton("Import Lyrics (.TXT)")
         btn_txt.setMinimumHeight(48)
         btn_txt.clicked.connect(self.import_txt_requested.emit)
@@ -63,7 +68,7 @@ class HomeView(QWidget):
         btn_remote.setMinimumHeight(48)
         btn_remote.clicked.connect(self.open_remote_requested.emit)
 
-        for b in (btn_new, btn_open, btn_txt, btn_remote):
+        for b in (btn_new, btn_open, btn_pptx, btn_txt, btn_remote):
             actions_row.addWidget(b, 1)
         root.addLayout(actions_row)
 

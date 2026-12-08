@@ -33,6 +33,7 @@ from .. import APP_NAME, __version__
 from ..core.font_manager import FontManager
 from ..core.models import ProjectData, SlideDimensions, SlideItem, SlideStyle
 from ..core.pptx_exporter import export_project_to_pptx
+from ..core.pptx_importer import import_pptx_to_project
 from ..core.project_manager import PROJECT_EXTENSION, AppSettings, ProjectManager
 from ..core.splitter import merge_two_slides, split_lyrics_to_slides, split_single_slide
 from ..remote.server import RemoteServerBridge
@@ -140,6 +141,10 @@ class MainWindow(QMainWindow):
         act_open.setShortcut(QKeySequence.StandardKey.Open)
         act_open.triggered.connect(self.action_open_project)
         tb.addAction(act_open)
+
+        act_imp_pptx = QAction("Import PPTX", self)
+        act_imp_pptx.triggered.connect(self.action_import_pptx)
+        tb.addAction(act_imp_pptx)
 
         act_save = QAction("Save", self)
         act_save.setShortcut(QKeySequence.StandardKey.Save)
@@ -361,6 +366,7 @@ class MainWindow(QMainWindow):
         # Home view
         self.home_view.new_song_requested.connect(self.action_new_song)
         self.home_view.open_project_requested.connect(self.action_open_project)
+        self.home_view.import_pptx_requested.connect(self.action_import_pptx)
         self.home_view.import_txt_requested.connect(self._import_txt_from_home)
         self.home_view.open_recent_requested.connect(self.load_project_from_path)
         self.home_view.open_remote_requested.connect(lambda: self._on_nav_clicked("remote"))
@@ -537,6 +543,33 @@ class MainWindow(QMainWindow):
         self._refresh_all_views()
         self._on_nav_clicked("designer" if self.project.slides else "lyrics")
         self.statusBar().showMessage(f"Opened {self.current_file_path.name}")
+
+    def action_import_pptx(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import Existing PowerPoint", "", "PowerPoint Presentation (*.pptx);;All Files (*)"
+        )
+        if not path:
+            return
+        try:
+            proj = import_pptx_to_project(
+                path, default_font=self.font_manager.get_default_tamil_font()
+            )
+        except Exception as exc:
+            QMessageBox.critical(self, "Import Failed", f"Could not import PowerPoint file:\n{exc}")
+            return
+
+        if not proj.slides:
+            QMessageBox.information(self, "Empty Presentation", "No slides were found in this PPTX file.")
+            return
+
+        self._push_undo()
+        self.project = proj
+        self.current_file_path = None
+        self.current_slide_idx = 0
+        self._dirty = True
+        self._refresh_all_views()
+        self._on_nav_clicked("designer")
+        self.statusBar().showMessage(f"Imported {len(proj.slides)} slides from {Path(path).name}")
 
     def action_save_project(self) -> bool:
         # Pull latest lyrics editor fields if user edited there

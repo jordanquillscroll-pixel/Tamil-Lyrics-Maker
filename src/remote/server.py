@@ -81,7 +81,6 @@ class RemoteServerBridge(QObject):
             bridge.clients_changed.emit(list(bridge._client_ips.values()))
 
             try:
-                # Immediately push current state to newly connected phone
                 with bridge._state_lock:
                     initial_state = dict(bridge._latest_state)
                 await ws.send_json({"type": "state_sync", "state": initial_state})
@@ -131,8 +130,11 @@ class RemoteServerBridge(QObject):
             self.app,
             host="0.0.0.0",
             port=self.port,
-            log_level="warning",
+            log_config=None,
             access_log=False,
+            loop="asyncio",
+            http="h11",
+            ws="websockets",
         )
         server = uvicorn.Server(config)
         self._uvicorn_server = server

@@ -1,8 +1,16 @@
 """Entry point for Tamil Lyrics PPT Maker Windows Desktop Application."""
 from __future__ import annotations
 
+import os
 import sys
 import traceback
+
+# In PyInstaller windowed mode (console=False), sys.stdout and sys.stderr are None.
+# Guard them so libraries like uvicorn/logging never fail with NoneType errors.
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
