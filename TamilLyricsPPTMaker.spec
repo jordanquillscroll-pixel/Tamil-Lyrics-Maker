@@ -3,14 +3,7 @@
 
 from PyInstaller.utils.hooks import collect_submodules
 
-hidden_imports = (
-    collect_submodules("uvicorn")
-    + collect_submodules("fastapi")
-    + collect_submodules("starlette")
-    + collect_submodules("websockets")
-    + collect_submodules("pptx")
-    + ["qrcode", "PIL.Image", "PIL.ImageQt"]
-)
+hidden_imports = collect_submodules("pptx") + ["PIL.Image", "PIL.ImageQt"]
 
 a = Analysis(
     ["main.py"],
@@ -25,7 +18,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib", "scipy", "numpy", "pandas"],
+    excludes=["tkinter", "matplotlib", "scipy", "numpy", "pandas", "fastapi", "uvicorn", "websockets"],
     noarchive=False,
 )
 
