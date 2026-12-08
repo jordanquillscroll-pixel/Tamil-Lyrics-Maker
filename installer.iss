@@ -16,7 +16,6 @@ DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir=dist_installer
 OutputBaseFilename=TamilLyricsPPTMaker_Setup
-SetupIconFile=assets\app_icon.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
